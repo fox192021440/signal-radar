@@ -1,0 +1,25 @@
+# Build outputs
+android/build/
+android/assets/web/*
+!android/assets/web/.gitkeep
+dist/
+*.apk
+*.idsig
+
+# Signing material — never commit keystores
+*.jks
+*.keystore
+
+# Backtest generated data
+backtest/result*.json
+backtest/bars_cache.json
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

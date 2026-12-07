@@ -1,0 +1,6 @@
+# Normalize to LF so the shell build script stays executable across platforms
+* text=auto eol=lf
+
+*.png binary
+*.apk binary
+*.jks binary

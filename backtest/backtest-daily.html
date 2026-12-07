@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30分钟RSI超买做空 · 当日收盘平仓回测</title>
+<style>
+  :root{--bg:#FDFCFE;--surf:#fff;--surf2:#F7F3FB;--on:#1C1B1F;--onv:#49454F;
+    --out:#E7E0EC;--pri:#6750A4;--up:#C62828;--down:#2E7D32;}
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#141218;--surf:#1D1B20;--surf2:#25232A;--on:#E6E0E9;--onv:#CAC4D0;
+      --out:#3A3740;--pri:#D0BCFF;--up:#FF8A80;--down:#81C784;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+    font:15px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  .page{max-width:860px;margin:0 auto;padding:28px 20px 72px}
+  h1{font-size:25px;line-height:1.3;margin:0 0 6px;letter-spacing:-.3px}
+  .sub{color:var(--onv);font-size:13.5px;margin:0 0 22px}
+  h2{font-size:17px;margin:32px 0 12px;padding-left:10px;border-left:4px solid var(--pri);}
+  .card{background:var(--surf);border:1px solid var(--out);border-radius:18px;
+    padding:18px 18px 12px;margin-bottom:16px}
+  .card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .card h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+  .code{font:12px/1 ui-monospace,monospace;color:var(--onv);background:var(--surf2);
+    padding:3px 6px;border-radius:6px;border:1px solid var(--out)}
+  .card header p{margin:4px 0 0;color:var(--onv);font-size:12.5px}
+  .kpi{text-align:right;white-space:nowrap}
+  .kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .kpi small{color:var(--onv);font-size:11px}
+  .up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--onv)}
+  .metrics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .metrics>div{flex:1 1 100px;background:var(--surf2);border-radius:12px;padding:8px 10px}
+  .metrics b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+  .metrics small{color:var(--onv);font-size:11px}
+  .ch{width:100%;height:auto;display:block;margin:6px 0 2px}
+  .grid{stroke:var(--out);stroke-width:1;opacity:.6}
+  .zero{stroke:var(--onv);stroke-width:1;stroke-dasharray:4 4;opacity:.55}
+  .ax{fill:var(--onv);font-size:10px;font-variant-numeric:tabular-nums}
+  .lg{font-size:11px;font-weight:600}
+  details{margin:6px 0 4px}
+  summary{cursor:pointer;color:var(--pri);font-size:13px;padding:6px 0}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--out)}
+  tbody tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right}
+  .trades th{color:var(--onv);font-weight:500;font-size:11.5px}
+  table.big td small,table.big td b{display:block;color:var(--onv);font-size:10.5px;font-weight:400}
+  table.big td b{color:inherit;font-size:13px;font-weight:700}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+  .nm{white-space:nowrap;font-weight:600}
+  .note{background:var(--surf2);border-left:3px solid var(--pri);border-radius:0 10px 10px 0;
+    padding:12px 16px;font-size:13.5px;color:var(--onv)}
+  .note b{color:var(--on)}
+  ul{padding-left:20px}li{margin:6px 0}
+  .foot{margin-top:32px;font-size:12px;color:var(--onv);border-top:1px solid var(--out);padding-top:14px}
+  .scroll{overflow-x:auto}
+  .hero{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+  .hero>div{flex:1 1 140px;background:var(--surf);border:1px solid var(--out);
+    border-radius:16px;padding:12px 14px}
+  .hero b{display:block;font-size:21px;font-variant-numeric:tabular-nums;margin-bottom:2px}
+  .hero small{color:var(--onv);font-size:11.5px}
+</style></head><body><div class="page">
+
+<h1>30 分钟 RSI 超买做空，当日收盘平仓</h1>
+<p class="sub">宇树科技 688836 · 智谱 02513.HK · 中际旭创 300308 ｜ 每次做空 400 USDC ｜ 数据截至 2026-12-07 上午收盘</p>
+
+<div class="hero">
+  <div><b class="up">+24.68</b><small>合计盈亏 USDC</small></div>
+  <div><b>24</b><small>总交易笔数</small></div>
+  <div><b>24 / 225</b><small>有信号天数 / 总交易日</small></div>
+  <div><b class="down">+431.56</b><small>"一直做空"基准</small></div>
+</div>
+
+<div class="note">
+<b>一句话结论：换成"收盘平仓"后，合计从 −92.25 变成 +24.68，三个标的全都有改善，但依然远远跑输"什么都不看、一直拿着空单"（+431.56）。</b>
+改善的来源很明确——原来"RSI 回落就平"把赢利单在一根 K 线内就砍掉了，现在让仓位在日内跑完，平均持仓从 2–5 根拉长到 5–9 根。
+但真正的差距还在：这套规则只在 24 个交易日里开了 24 笔仓（占全部交易日的 11%），而中际那段 129 天跌了 67%，只在 10 天做空，等于把大部分跌幅让掉了。
+</div>
+
+<h2>策略定义</h2>
+<div class="card">
+<table class="big">
+<tr><td>周期</td><td>30 分钟 K 线（A 股每日 8 根，港股 11 根）</td></tr>
+<tr><td>指标</td><td>RSI(14)，Wilder 平滑，取 K 线收盘价</td></tr>
+<tr><td>入场</td><td>RSI 由 ≤70 上穿 70 的那根 K 线收盘价做空（不做当日最后一根）</td></tr>
+<tr><td><b>出场</b></td><td><b>当日最后一根 30 分钟 K 线的收盘价平仓，不留隔夜仓</b></td></tr>
+<tr><td>仓位</td><td>每次 400 USDC 名义，不加杠杆，同时只持一笔，每日最多一笔</td></tr>
+<tr><td>成本</td><td>不含手续费、滑点、融券利息；按收盘价理想成交</td></tr>
+<tr><td>盈亏</td><td>400 ×（入场价 − 出场价）÷ 入场价，单位 USDC</td></tr>
+</table>
+</div>
+
+<h2>三个标的的净值曲线</h2>
+
+    <section class="card" style="--c:#6750A4">
+      <header>
+        <div><h3>宇树科技 <span class="code">688836.SH</span></h3>
+        <p>2026-08-19 → 2026-12-07 · 73 个交易日 · 10 次做空 · 平均持仓 5.5 根 30 分钟 K 线</p></div>
+        <div class="kpi down"><b>-41.91</b><small>累计 USDC</small></div>
+      </header>
+      <div class="metrics">
+        <div><b>50%</b><small>胜率</small></div>
+        <div><b>-4.19</b><small>单笔均值</small></div>
+        <div><b>+11.37 / -19.75</b><small>均盈 / 均亏</small></div>
+        <div><b>-39.65</b><small>最大单笔亏损</small></div>
+        <div><b>-65.43</b><small>最大回撤</small></div>
+      </div>
+      <div class="wrap"><svg viewBox="0 0 700 200" class="ch" role="img"><line x1="52" y1="176.0" x2="686" y2="176.0" class="grid"/><text x="44" y="179.5" class="ax" text-anchor="end">-71</text><line x1="52" y1="136.0" x2="686" y2="136.0" class="grid"/><text x="44" y="139.5" class="ax" text-anchor="end">-52</text><line x1="52" y1="96.0" x2="686" y2="96.0" class="grid"/><text x="44" y="99.5" class="ax" text-anchor="end">-32</text><line x1="52" y1="56.0" x2="686" y2="56.0" class="grid"/><text x="44" y="59.5" class="ax" text-anchor="end">-13</text><line x1="52" y1="16.0" x2="686" y2="16.0" class="grid"/><text x="44" y="19.5" class="ax" text-anchor="end">+6</text><line x1="52" y1="29.3" x2="686" y2="29.3" class="zero"/><path d="M 52.0 29.3 L 60.8 29.3 L 69.6 29.3 L 78.4 29.3 L 87.2 29.3 L 96.0 29.3 L 104.8 29.3 L 113.6 29.3 L 122.4 29.3 L 131.2 29.3 L 140.1 29.3 L 148.9 29.3 L 157.7 29.3 L 166.5 29.3 L 175.3 29.3 L 184.1 29.3 L 192.9 29.3 L 201.7 29.3 L 210.5 29.3 L 219.3 29.3 L 228.1 29.3 L 236.9 31.9 L 245.7 29.5 L 254.5 29.5 L 263.3 29.5 L 272.1 29.5 L 280.9 29.5 L 289.8 29.5 L 298.6 29.5 L 307.4 29.5 L 316.2 29.5 L 325.0 29.5 L 333.8 29.5 L 342.6 29.5 L 351.4 29.5 L 360.2 29.5 L 369.0 29.5 L 377.8 111.1 L 386.6 111.1 L 395.4 111.1 L 404.2 111.1 L 413.0 162.7 L 421.8 162.7 L 430.6 162.7 L 439.4 135.2 L 448.2 135.2 L 457.1 135.2 L 465.9 135.2 L 474.7 135.2 L 483.5 135.2 L 492.3 135.2 L 501.1 135.2 L 509.9 105.3 L 518.7 70.9 L 527.5 70.9 L 536.3 70.9 L 545.1 70.9 L 553.9 70.9 L 562.7 70.9 L 571.5 70.9 L 580.3 70.9 L 589.1 70.9 L 597.9 98.7 L 606.8 98.7 L 615.6 98.7 L 624.4 98.7 L 633.2 138.4 L 642.0 115.6 L 650.8 115.6 L 659.6 115.6 L 668.4 115.6 L 677.2 115.6 L 686.0 115.6 L 686.0 29.3 L 52.0 29.3 Z" fill="#6750A4" opacity="0.10"/><path d="M 52.0 29.3 L 60.8 29.3 L 69.6 29.3 L 78.4 29.3 L 87.2 29.3 L 96.0 29.3 L 104.8 29.3 L 113.6 29.3 L 122.4 29.3 L 131.2 29.3 L 140.1 29.3 L 148.9 29.3 L 157.7 29.3 L 166.5 29.3 L 175.3 29.3 L 184.1 29.3 L 192.9 29.3 L 201.7 29.3 L 210.5 29.3 L 219.3 29.3 L 228.1 29.3 L 236.9 31.9 L 245.7 29.5 L 254.5 29.5 L 263.3 29.5 L 272.1 29.5 L 280.9 29.5 L 289.8 29.5 L 298.6 29.5 L 307.4 29.5 L 316.2 29.5 L 325.0 29.5 L 333.8 29.5 L 342.6 29.5 L 351.4 29.5 L 360.2 29.5 L 369.0 29.5 L 377.8 111.1 L 386.6 111.1 L 395.4 111.1 L 404.2 111.1 L 413.0 162.7 L 421.8 162.7 L 430.6 162.7 L 439.4 135.2 L 448.2 135.2 L 457.1 135.2 L 465.9 135.2 L 474.7 135.2 L 483.5 135.2 L 492.3 135.2 L 501.1 135.2 L 509.9 105.3 L 518.7 70.9 L 527.5 70.9 L 536.3 70.9 L 545.1 70.9 L 553.9 70.9 L 562.7 70.9 L 571.5 70.9 L 580.3 70.9 L 589.1 70.9 L 597.9 98.7 L 606.8 98.7 L 615.6 98.7 L 624.4 98.7 L 633.2 138.4 L 642.0 115.6 L 650.8 115.6 L 659.6 115.6 L 668.4 115.6 L 677.2 115.6 L 686.0 115.6" fill="none" stroke="#6750A4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="686.0" cy="115.6" r="3.2" fill="#6750A4"/><text x="52.0" y="195" class="ax" text-anchor="start">08-19</text><text x="210.5" y="195" class="ax" text-anchor="middle">09-14</text><text x="369.0" y="195" class="ax" text-anchor="middle">10-16</text><text x="527.5" y="195" class="ax" text-anchor="middle">11-11</text><text x="686.0" y="195" class="ax" text-anchor="end">12-07</text></svg></div>
+      <details><summary>逐笔明细（10 笔）</summary>
+        <table class="trades"><thead><tr><th>入场</th><th class="num">价格</th><th>收盘出场</th>
+        <th class="num">价格</th><th class="num">盈亏 U</th><th class="num">持仓bar</th></tr></thead>
+        <tbody><tr><td>09-17 11:00</td><td class="num">501.68</td><td>15:00</td><td class="num">503.26</td><td class="num down">-1.26</td><td class="num">6</td></tr><tr><td>09-18 14:30</td><td class="num">516.49</td><td>15:00</td><td class="num">514.98</td><td class="num up">+1.17</td><td class="num">2</td></tr><tr><td>10-19 10:00</td><td class="num">451.20</td><td>15:00</td><td class="num">495.92</td><td class="num down">-39.65</td><td class="num">8</td></tr><tr><td>10-23 13:30</td><td class="num">587.20</td><td>15:00</td><td class="num">624.00</td><td class="num down">-25.07</td><td class="num">4</td></tr><tr><td>10-28 11:30</td><td class="num">719.89</td><td>15:00</td><td class="num">695.90</td><td class="num up">+13.33</td><td class="num">5</td></tr><tr><td>11-09 10:00</td><td class="num">743.00</td><td>15:00</td><td class="num">716.00</td><td class="num up">+14.54</td><td class="num">8</td></tr><tr><td>11-10 10:00</td><td class="num">794.25</td><td>15:00</td><td class="num">761.01</td><td class="num up">+16.74</td><td class="num">8</td></tr><tr><td>11-23 13:30</td><td class="num">684.84</td><td>15:00</td><td class="num">708.00</td><td class="num down">-13.53</td><td class="num">4</td></tr><tr><td>11-27 13:30</td><td class="num">762.00</td><td>15:00</td><td class="num">798.70</td><td class="num down">-19.27</td><td class="num">4</td></tr><tr><td>11-30 11:00</td><td class="num">834.00</td><td>15:00</td><td class="num">810.90</td><td class="num up">+11.08</td><td class="num">6</td></tr></tbody></table>
+      </details>
+    </section>
+    <section class="card" style="--c:#00796B">
+      <header>
+        <div><h3>智谱 <span class="code">02513.HK</span></h3>
+        <p>2026-11-05 → 2026-12-07 · 23 个交易日 · 4 次做空 · 平均持仓 9.2 根 30 分钟 K 线</p></div>
+        <div class="kpi up"><b>+88.39</b><small>累计 USDC</small></div>
+      </header>
+      <div class="metrics">
+        <div><b>100%</b><small>胜率</small></div>
+        <div><b>+22.10</b><small>单笔均值</small></div>
+        <div><b>+22.10 / +0.00</b><small>均盈 / 均亏</small></div>
+        <div><b>+2.52</b><small>最大单笔亏损</small></div>
+        <div><b>-20.01</b><small>最大回撤</small></div>
+      </div>
+      <div class="wrap"><svg viewBox="0 0 700 200" class="ch" role="img"><line x1="52" y1="176.0" x2="686" y2="176.0" class="grid"/><text x="44" y="179.5" class="ax" text-anchor="end">-9</text><line x1="52" y1="136.0" x2="686" y2="136.0" class="grid"/><text x="44" y="139.5" class="ax" text-anchor="end">+18</text><line x1="52" y1="96.0" x2="686" y2="96.0" class="grid"/><text x="44" y="99.5" class="ax" text-anchor="end">+44</text><line x1="52" y1="56.0" x2="686" y2="56.0" class="grid"/><text x="44" y="59.5" class="ax" text-anchor="end">+71</text><line x1="52" y1="16.0" x2="686" y2="16.0" class="grid"/><text x="44" y="19.5" class="ax" text-anchor="end">+97</text><line x1="52" y1="162.7" x2="686" y2="162.7" class="zero"/><path d="M 52.0 162.7 L 80.8 162.7 L 109.6 162.7 L 138.5 136.3 L 167.3 136.3 L 196.1 136.3 L 224.9 136.3 L 253.7 136.3 L 282.5 136.3 L 311.4 136.3 L 340.2 136.3 L 369.0 136.3 L 397.8 136.3 L 426.6 136.3 L 455.5 136.3 L 484.3 136.3 L 513.1 132.5 L 541.9 132.5 L 570.7 101.4 L 599.5 101.4 L 628.4 101.4 L 657.2 29.3 L 686.0 29.3 L 686.0 162.7 L 52.0 162.7 Z" fill="#00796B" opacity="0.10"/><path d="M 52.0 162.7 L 80.8 162.7 L 109.6 162.7 L 138.5 136.3 L 167.3 136.3 L 196.1 136.3 L 224.9 136.3 L 253.7 136.3 L 282.5 136.3 L 311.4 136.3 L 340.2 136.3 L 369.0 136.3 L 397.8 136.3 L 426.6 136.3 L 455.5 136.3 L 484.3 136.3 L 513.1 132.5 L 541.9 132.5 L 570.7 101.4 L 599.5 101.4 L 628.4 101.4 L 657.2 29.3 L 686.0 29.3" fill="none" stroke="#00796B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="686.0" cy="29.3" r="3.2" fill="#00796B"/><text x="52.0" y="195" class="ax" text-anchor="start">11-05</text><text x="196.1" y="195" class="ax" text-anchor="middle">11-12</text><text x="369.0" y="195" class="ax" text-anchor="middle">11-20</text><text x="541.9" y="195" class="ax" text-anchor="middle">11-30</text><text x="686.0" y="195" class="ax" text-anchor="end">12-07</text></svg></div>
+      <details><summary>逐笔明细（4 笔）</summary>
+        <table class="trades"><thead><tr><th>入场</th><th class="num">价格</th><th>收盘出场</th>
+        <th class="num">价格</th><th class="num">盈亏 U</th><th class="num">持仓bar</th></tr></thead>
+        <tbody><tr><td>11-10 10:30</td><td class="num">504.00</td><td>16:00</td><td class="num">482.00</td><td class="num up">+17.46</td><td class="num">10</td></tr><tr><td>11-27 14:00</td><td class="num">349.60</td><td>16:00</td><td class="num">347.40</td><td class="num up">+2.52</td><td class="num">5</td></tr><tr><td>12-01 10:00</td><td class="num">384.00</td><td>16:00</td><td class="num">364.20</td><td class="num up">+20.63</td><td class="num">11</td></tr><tr><td>12-04 10:00</td><td class="num">411.80</td><td>16:00</td><td class="num">362.60</td><td class="num up">+47.79</td><td class="num">11</td></tr></tbody></table>
+      </details>
+    </section>
+    <section class="card" style="--c:#B45309">
+      <header>
+        <div><h3>中际旭创 <span class="code">300308.SZ</span></h3>
+        <p>2026-06-01 → 2026-12-07 · 129 个交易日 · 10 次做空 · 平均持仓 5.5 根 30 分钟 K 线</p></div>
+        <div class="kpi down"><b>-21.80</b><small>累计 USDC</small></div>
+      </header>
+      <div class="metrics">
+        <div><b>60%</b><small>胜率</small></div>
+        <div><b>-2.18</b><small>单笔均值</small></div>
+        <div><b>+8.00 / -17.45</b><small>均盈 / 均亏</small></div>
+        <div><b>-42.50</b><small>最大单笔亏损</small></div>
+        <div><b>-42.50</b><small>最大回撤</small></div>
+      </div>
+      <div class="wrap"><svg viewBox="0 0 700 200" class="ch" role="img"><line x1="52" y1="176.0" x2="686" y2="176.0" class="grid"/><text x="44" y="179.5" class="ax" text-anchor="end">-26</text><line x1="52" y1="136.0" x2="686" y2="136.0" class="grid"/><text x="44" y="139.5" class="ax" text-anchor="end">-13</text><line x1="52" y1="96.0" x2="686" y2="96.0" class="grid"/><text x="44" y="99.5" class="ax" text-anchor="end">-1</text><line x1="52" y1="56.0" x2="686" y2="56.0" class="grid"/><text x="44" y="59.5" class="ax" text-anchor="end">+12</text><line x1="52" y1="16.0" x2="686" y2="16.0" class="grid"/><text x="44" y="19.5" class="ax" text-anchor="end">+25</text><line x1="52" y1="94.3" x2="686" y2="94.3" class="zero"/><path d="M 52.0 94.3 L 57.0 94.3 L 61.9 94.3 L 66.9 88.4 L 71.8 88.4 L 76.8 88.4 L 81.7 88.4 L 86.7 88.4 L 91.6 88.4 L 96.6 88.4 L 101.5 88.4 L 106.5 83.3 L 111.4 83.3 L 116.4 114.2 L 121.3 109.0 L 126.3 109.0 L 131.2 109.0 L 136.2 109.0 L 141.2 109.0 L 146.1 109.0 L 151.1 109.0 L 156.0 109.0 L 161.0 109.0 L 165.9 109.0 L 170.9 109.0 L 175.8 109.0 L 180.8 109.0 L 185.7 109.0 L 190.7 109.0 L 195.6 109.0 L 200.6 109.0 L 205.5 109.0 L 210.5 109.0 L 215.5 109.0 L 220.4 109.0 L 225.4 109.0 L 230.3 109.0 L 235.3 109.0 L 240.2 109.0 L 245.2 109.0 L 250.1 109.0 L 255.1 109.0 L 260.0 109.0 L 265.0 109.0 L 269.9 109.0 L 274.9 109.0 L 279.8 109.0 L 284.8 109.0 L 289.8 109.0 L 294.7 109.0 L 299.7 109.0 L 304.6 109.0 L 309.6 109.0 L 314.5 109.0 L 319.5 107.8 L 324.4 107.8 L 329.4 107.8 L 334.3 107.8 L 339.3 107.8 L 344.2 107.8 L 349.2 107.8 L 354.1 107.8 L 359.1 107.8 L 364.0 107.8 L 369.0 107.8 L 374.0 107.8 L 378.9 107.8 L 383.9 107.8 L 388.8 107.8 L 393.8 134.0 L 398.7 134.0 L 403.7 134.0 L 408.6 134.0 L 413.6 134.0 L 418.5 134.0 L 423.5 134.0 L 428.4 134.0 L 433.4 134.0 L 438.3 134.0 L 443.3 134.0 L 448.2 84.3 L 453.2 84.3 L 458.2 84.3 L 463.1 84.3 L 468.1 84.3 L 473.0 84.3 L 478.0 84.3 L 482.9 84.3 L 487.9 84.3 L 492.8 84.3 L 497.8 84.3 L 502.7 84.3 L 507.7 84.3 L 512.6 84.3 L 517.6 84.3 L 522.5 84.3 L 527.5 84.3 L 532.5 84.3 L 537.4 84.3 L 542.4 84.3 L 547.3 84.3 L 552.3 84.3 L 557.2 84.3 L 562.2 84.3 L 567.1 84.3 L 572.1 84.3 L 577.0 84.3 L 582.0 84.3 L 586.9 84.3 L 591.9 84.3 L 596.8 112.8 L 601.8 112.8 L 606.8 112.8 L 611.7 112.8 L 616.7 112.8 L 621.6 112.8 L 626.6 112.8 L 631.5 112.8 L 636.5 112.8 L 641.4 29.3 L 646.4 29.3 L 651.3 29.3 L 656.3 162.7 L 661.2 162.7 L 666.2 162.7 L 671.1 162.7 L 676.1 162.7 L 681.0 162.7 L 686.0 162.7 L 686.0 94.3 L 52.0 94.3 Z" fill="#B45309" opacity="0.10"/><path d="M 52.0 94.3 L 57.0 94.3 L 61.9 94.3 L 66.9 88.4 L 71.8 88.4 L 76.8 88.4 L 81.7 88.4 L 86.7 88.4 L 91.6 88.4 L 96.6 88.4 L 101.5 88.4 L 106.5 83.3 L 111.4 83.3 L 116.4 114.2 L 121.3 109.0 L 126.3 109.0 L 131.2 109.0 L 136.2 109.0 L 141.2 109.0 L 146.1 109.0 L 151.1 109.0 L 156.0 109.0 L 161.0 109.0 L 165.9 109.0 L 170.9 109.0 L 175.8 109.0 L 180.8 109.0 L 185.7 109.0 L 190.7 109.0 L 195.6 109.0 L 200.6 109.0 L 205.5 109.0 L 210.5 109.0 L 215.5 109.0 L 220.4 109.0 L 225.4 109.0 L 230.3 109.0 L 235.3 109.0 L 240.2 109.0 L 245.2 109.0 L 250.1 109.0 L 255.1 109.0 L 260.0 109.0 L 265.0 109.0 L 269.9 109.0 L 274.9 109.0 L 279.8 109.0 L 284.8 109.0 L 289.8 109.0 L 294.7 109.0 L 299.7 109.0 L 304.6 109.0 L 309.6 109.0 L 314.5 109.0 L 319.5 107.8 L 324.4 107.8 L 329.4 107.8 L 334.3 107.8 L 339.3 107.8 L 344.2 107.8 L 349.2 107.8 L 354.1 107.8 L 359.1 107.8 L 364.0 107.8 L 369.0 107.8 L 374.0 107.8 L 378.9 107.8 L 383.9 107.8 L 388.8 107.8 L 393.8 134.0 L 398.7 134.0 L 403.7 134.0 L 408.6 134.0 L 413.6 134.0 L 418.5 134.0 L 423.5 134.0 L 428.4 134.0 L 433.4 134.0 L 438.3 134.0 L 443.3 134.0 L 448.2 84.3 L 453.2 84.3 L 458.2 84.3 L 463.1 84.3 L 468.1 84.3 L 473.0 84.3 L 478.0 84.3 L 482.9 84.3 L 487.9 84.3 L 492.8 84.3 L 497.8 84.3 L 502.7 84.3 L 507.7 84.3 L 512.6 84.3 L 517.6 84.3 L 522.5 84.3 L 527.5 84.3 L 532.5 84.3 L 537.4 84.3 L 542.4 84.3 L 547.3 84.3 L 552.3 84.3 L 557.2 84.3 L 562.2 84.3 L 567.1 84.3 L 572.1 84.3 L 577.0 84.3 L 582.0 84.3 L 586.9 84.3 L 591.9 84.3 L 596.8 112.8 L 601.8 112.8 L 606.8 112.8 L 611.7 112.8 L 616.7 112.8 L 621.6 112.8 L 626.6 112.8 L 631.5 112.8 L 636.5 112.8 L 641.4 29.3 L 646.4 29.3 L 651.3 29.3 L 656.3 162.7 L 661.2 162.7 L 666.2 162.7 L 671.1 162.7 L 676.1 162.7 L 681.0 162.7 L 686.0 162.7" fill="none" stroke="#B45309" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="686.0" cy="162.7" r="3.2" fill="#B45309"/><text x="52.0" y="195" class="ax" text-anchor="start">06-01</text><text x="210.5" y="195" class="ax" text-anchor="middle">07-16</text><text x="369.0" y="195" class="ax" text-anchor="middle">08-31</text><text x="527.5" y="195" class="ax" text-anchor="middle">10-22</text><text x="686.0" y="195" class="ax" text-anchor="end">12-07</text></svg></div>
+      <details><summary>逐笔明细（10 笔）</summary>
+        <table class="trades"><thead><tr><th>入场</th><th class="num">价格</th><th>收盘出场</th>
+        <th class="num">价格</th><th class="num">盈亏 U</th><th class="num">持仓bar</th></tr></thead>
+        <tbody><tr><td>06-04 14:00</td><td class="num">1286.00</td><td>15:00</td><td class="num">1280.00</td><td class="num up">+1.87</td><td class="num">3</td></tr><tr><td>06-16 11:00</td><td class="num">1253.24</td><td>15:00</td><td class="num">1248.09</td><td class="num up">+1.64</td><td class="num">6</td></tr><tr><td>06-18 10:00</td><td class="num">1335.00</td><td>15:00</td><td class="num">1367.88</td><td class="num down">-9.85</td><td class="num">8</td></tr><tr><td>06-22 13:30</td><td class="num">1388.00</td><td>15:00</td><td class="num">1382.33</td><td class="num up">+1.63</td><td class="num">4</td></tr><tr><td>08-17 13:30</td><td class="num">1002.00</td><td>15:00</td><td class="num">1001.03</td><td class="num up">+0.39</td><td class="num">4</td></tr><tr><td>09-07 11:30</td><td class="num">880.11</td><td>15:00</td><td class="num">898.46</td><td class="num down">-8.34</td><td class="num">5</td></tr><tr><td>09-22 10:00</td><td class="num">966.00</td><td>15:00</td><td class="num">927.72</td><td class="num up">+15.85</td><td class="num">8</td></tr><tr><td>11-11 13:30</td><td class="num">529.95</td><td>15:00</td><td class="num">542.00</td><td class="num down">-9.10</td><td class="num">4</td></tr><tr><td>11-24 10:00</td><td class="num">446.71</td><td>15:00</td><td class="num">417.00</td><td class="num up">+26.60</td><td class="num">8</td></tr><tr><td>11-27 11:30</td><td class="num">466.58</td><td>15:00</td><td class="num">516.15</td><td class="num down">-42.50</td><td class="num">5</td></tr></tbody></table>
+      </details>
+    </section>
+
+<h2>横向对比</h2>
+<div class="card"><div class="wrap"><svg viewBox="0 0 700 270" class="ch" role="img"><line x1="52" y1="246.0" x2="604" y2="246.0" class="grid"/><text x="44" y="249.5" class="ax" text-anchor="end">-77</text><line x1="52" y1="188.0" x2="604" y2="188.0" class="grid"/><text x="44" y="191.5" class="ax" text-anchor="end">-33</text><line x1="52" y1="130.0" x2="604" y2="130.0" class="grid"/><text x="44" y="133.5" class="ax" text-anchor="end">+12</text><line x1="52" y1="72.0" x2="604" y2="72.0" class="grid"/><text x="44" y="75.5" class="ax" text-anchor="end">+56</text><line x1="52" y1="14.0" x2="604" y2="14.0" class="grid"/><text x="44" y="17.5" class="ax" text-anchor="end">+101</text><line x1="52" y1="145.4" x2="604" y2="145.4" class="zero"/><path d="M 293.5 145.4 L 297.8 145.4 L 302.1 145.4 L 306.4 145.4 L 310.8 145.4 L 315.1 145.4 L 319.4 145.4 L 323.7 145.4 L 328.0 145.4 L 332.3 145.4 L 336.6 145.4 L 340.9 145.4 L 345.2 145.4 L 349.6 145.4 L 353.9 145.4 L 358.2 145.4 L 362.5 145.4 L 366.8 145.4 L 371.1 145.4 L 375.4 145.4 L 379.8 145.4 L 384.1 147.0 L 388.4 145.5 L 392.7 145.5 L 397.0 145.5 L 401.3 145.5 L 405.6 145.5 L 409.9 145.5 L 414.2 145.5 L 418.6 145.5 L 422.9 145.5 L 427.2 145.5 L 431.5 145.5 L 435.8 145.5 L 440.1 145.5 L 444.4 145.5 L 448.8 145.5 L 453.1 197.3 L 457.4 197.3 L 461.7 197.3 L 466.0 197.3 L 470.3 230.0 L 474.6 230.0 L 478.9 230.0 L 483.2 212.6 L 487.6 212.6 L 491.9 212.6 L 496.2 212.6 L 500.5 212.6 L 504.8 212.6 L 509.1 212.6 L 513.4 212.6 L 517.8 193.6 L 522.1 171.8 L 526.4 171.8 L 530.7 171.8 L 535.0 171.8 L 539.3 171.8 L 543.6 171.8 L 547.9 171.8 L 552.2 171.8 L 556.6 171.8 L 560.9 189.4 L 565.2 189.4 L 569.5 189.4 L 573.8 189.4 L 578.1 214.6 L 582.4 200.1 L 586.8 200.1 L 591.1 200.1 L 595.4 200.1 L 599.7 200.1 L 604.0 200.1" fill="none" stroke="#6750A4" stroke-width="2.2" stroke-linejoin="round"/><circle cx="604.0" cy="200.1" r="3" fill="#6750A4"/><text x="609.0" y="203.6" class="lg" fill="#6750A4">宇树科技 -42</text><path d="M 509.1 145.4 L 513.4 145.4 L 517.8 145.4 L 522.1 122.6 L 526.4 122.6 L 530.7 122.6 L 535.0 122.6 L 539.3 122.6 L 543.6 122.6 L 547.9 122.6 L 552.2 122.6 L 556.6 122.6 L 560.9 122.6 L 565.2 122.6 L 569.5 122.6 L 573.8 122.6 L 578.1 119.3 L 582.4 119.3 L 586.8 92.4 L 591.1 92.4 L 595.4 92.4 L 599.7 30.0 L 604.0 30.0" fill="none" stroke="#00796B" stroke-width="2.2" stroke-linejoin="round"/><circle cx="604.0" cy="30.0" r="3" fill="#00796B"/><text x="609.0" y="33.5" class="lg" fill="#00796B">智谱 +88</text><path d="M 52.0 145.4 L 56.3 145.4 L 60.6 145.4 L 64.9 143.0 L 69.2 143.0 L 73.6 143.0 L 77.9 143.0 L 82.2 143.0 L 86.5 143.0 L 90.8 143.0 L 95.1 143.0 L 99.4 140.8 L 103.8 140.8 L 108.1 153.7 L 112.4 151.5 L 116.7 151.5 L 121.0 151.5 L 125.3 151.5 L 129.6 151.5 L 133.9 151.5 L 138.2 151.5 L 142.6 151.5 L 146.9 151.5 L 151.2 151.5 L 155.5 151.5 L 159.8 151.5 L 164.1 151.5 L 168.4 151.5 L 172.8 151.5 L 177.1 151.5 L 181.4 151.5 L 185.7 151.5 L 190.0 151.5 L 194.3 151.5 L 198.6 151.5 L 202.9 151.5 L 207.2 151.5 L 211.6 151.5 L 215.9 151.5 L 220.2 151.5 L 224.5 151.5 L 228.8 151.5 L 233.1 151.5 L 237.4 151.5 L 241.8 151.5 L 246.1 151.5 L 250.4 151.5 L 254.7 151.5 L 259.0 151.5 L 263.3 151.5 L 267.6 151.5 L 271.9 151.5 L 276.2 151.5 L 280.6 151.5 L 284.9 151.0 L 289.2 151.0 L 293.5 151.0 L 297.8 151.0 L 302.1 151.0 L 306.4 151.0 L 310.8 151.0 L 315.1 151.0 L 319.4 151.0 L 323.7 151.0 L 328.0 151.0 L 332.3 151.0 L 336.6 151.0 L 340.9 151.0 L 345.2 151.0 L 349.6 161.9 L 353.9 161.9 L 358.2 161.9 L 362.5 161.9 L 366.8 161.9 L 371.1 161.9 L 375.4 161.9 L 379.8 161.9 L 384.1 161.9 L 388.4 161.9 L 392.7 161.9 L 397.0 141.2 L 401.3 141.2 L 405.6 141.2 L 409.9 141.2 L 414.2 141.2 L 418.6 141.2 L 422.9 141.2 L 427.2 141.2 L 431.5 141.2 L 435.8 141.2 L 440.1 141.2 L 444.4 141.2 L 448.8 141.2 L 453.1 141.2 L 457.4 141.2 L 461.7 141.2 L 466.0 141.2 L 470.3 141.2 L 474.6 141.2 L 478.9 141.2 L 483.2 141.2 L 487.6 141.2 L 491.9 141.2 L 496.2 141.2 L 500.5 141.2 L 504.8 141.2 L 509.1 141.2 L 513.4 141.2 L 517.8 141.2 L 522.1 141.2 L 526.4 153.1 L 530.7 153.1 L 535.0 153.1 L 539.3 153.1 L 543.6 153.1 L 547.9 153.1 L 552.2 153.1 L 556.6 153.1 L 560.9 153.1 L 565.2 118.4 L 569.5 118.4 L 573.8 118.4 L 578.1 173.9 L 582.4 173.9 L 586.8 173.9 L 591.1 173.9 L 595.4 173.9 L 599.7 173.9 L 604.0 173.9" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/><circle cx="604.0" cy="173.9" r="3" fill="#B45309"/><text x="609.0" y="177.4" class="lg" fill="#B45309">中际旭创 -22</text><text x="52.0" y="265" class="ax" text-anchor="start">06-01</text><text x="190.0" y="265" class="ax" text-anchor="middle">07-16</text><text x="328.0" y="265" class="ax" text-anchor="middle">08-31</text><text x="466.0" y="265" class="ax" text-anchor="middle">10-22</text><text x="604.0" y="265" class="ax" text-anchor="end">12-07</text></svg></div></div>
+
+<h2>与旧规则（RSI 回落平仓）的 A/B</h2>
+<div class="card scroll">
+<table class="big">
+<thead><tr><th>标的</th><th class="num">旧：RSI 回落平仓</th><th class="num">新：当日收盘平仓</th>
+<th class="num">改善</th><th class="num">区间触发 / 收盘平</th><th class="num">一直做空</th></tr></thead>
+<tbody><tr><td class="nm"><span class="dot" style="background:#6750A4"></span>宇树科技</td>
+      <td class="num down">-96.55</td><td class="num down">-41.91</td>
+      <td class="num"><b>+54.64</b></td><td class="num down">-62.26</td><td class="num">+87.60</td></tr><tr><td class="nm"><span class="dot" style="background:#00796B"></span>智谱</td>
+      <td class="num up">+52.70</td><td class="num up">+88.39</td>
+      <td class="num"><b>+35.69</b></td><td class="num up">+88.39</td><td class="num">+89.66</td></tr><tr><td class="nm"><span class="dot" style="background:#B45309"></span>中际旭创</td>
+      <td class="num down">-48.40</td><td class="num down">-21.80</td>
+      <td class="num"><b>+26.60</b></td><td class="num up">+14.51</td><td class="num">+254.31</td></tr></tbody>
+<tfoot><tr><td class="nm">合计</td>
+<td class="num down">-92.25</td><td class="num up">+24.68</td>
+<td class="num"><b>+116.93</b></td>
+<td class="num up">+40.64</td><td class="num">+431.56</td></tr></tfoot>
+</table>
+<p class="sub" style="margin:10px 0 0">同一份数据、同一个入场信号，只改出场规则。<b>三行全是正改善</b>，合计从 −92.25 抬到 +24.68，说明问题确实在出场。"区间触发"一列是把入场放宽为"RSI 已在 70 以上就开空"（不必从下方上穿），中际因此多抓 4 次、翻身转正。</p>
+</div>
+
+<h2>关键指标</h2>
+<div class="card scroll">
+<table class="big">
+<thead><tr><th>标的</th><th>区间</th><th class="num">次数</th><th class="num">胜率</th>
+<th class="num">累计 U</th><th class="num">均盈 / 均亏</th><th class="num">盈亏比</th>
+<th class="num">平均持仓</th><th class="num">一直做空</th></tr></thead>
+<tbody><tr>
+      <td class="nm"><span class="dot" style="background:#6750A4"></span>宇树科技<small>688836.SH</small></td>
+      <td>2026-08-19 → 2026-12-07<small>73 个交易日</small></td>
+      <td class="num">10<small>10 天有信号</small></td>
+      <td class="num">50%</td>
+      <td class="num down"><b>-41.91</b></td>
+      <td class="num">+11.37 / -19.75</td>
+      <td class="num">0.58</td>
+      <td class="num">5.5</td>
+      <td class="num">+87.60</td>
+    </tr><tr>
+      <td class="nm"><span class="dot" style="background:#00796B"></span>智谱<small>02513.HK</small></td>
+      <td>2026-11-05 → 2026-12-07<small>23 个交易日</small></td>
+      <td class="num">4<small>4 天有信号</small></td>
+      <td class="num">100%</td>
+      <td class="num up"><b>+88.39</b></td>
+      <td class="num">+22.10 / +0.00</td>
+      <td class="num">∞</td>
+      <td class="num">9.2</td>
+      <td class="num">+89.66</td>
+    </tr><tr>
+      <td class="nm"><span class="dot" style="background:#B45309"></span>中际旭创<small>300308.SZ</small></td>
+      <td>2026-06-01 → 2026-12-07<small>129 个交易日</small></td>
+      <td class="num">10<small>10 天有信号</small></td>
+      <td class="num">60%</td>
+      <td class="num down"><b>-21.80</b></td>
+      <td class="num">+8.00 / -17.45</td>
+      <td class="num">0.69</td>
+      <td class="num">5.5</td>
+      <td class="num">+254.31</td>
+    </tr></tbody></table>
+</div>
+
+<h2>超买阈值敏感性（出场固定为收盘平）</h2>
+<div class="card scroll">
+<table class="big">
+<thead><tr><th>标的</th><th class="num">RSI 65</th><th class="num">RSI 70</th>
+<th class="num">RSI 75</th><th class="num">RSI 80</th></tr></thead>
+<tbody><tr><td class="nm">宇树科技</td><td class="num down">-86.4<small>12笔 · 50%</small></td><td class="num down">-41.9<small>10笔 · 50%</small></td><td class="num down">-37.3<small>5笔 · 20%</small></td><td class="num down">-19.3<small>4笔 · 50%</small></td></tr><tr><td class="nm">智谱</td><td class="num up">+63.2<small>4笔 · 75%</small></td><td class="num up">+88.4<small>4笔 · 100%</small></td><td class="num up">+31.6<small>2笔 · 100%</small></td><td class="num flat">+0.0<small>0笔 · 0%</small></td></tr><tr><td class="nm">中际旭创</td><td class="num down">-22.9<small>16笔 · 62%</small></td><td class="num down">-21.8<small>10笔 · 60%</small></td><td class="num up">+15.3<small>5笔 · 40%</small></td><td class="num down">-10.7<small>3笔 · 33%</small></td></tr></tbody></table>
+<p class="sub" style="margin:10px 0 0">单元格为累计盈亏与交易笔数。<b>阈值越高，笔数越少、单笔越极端</b>：宇树在 80 档只剩 4 笔却仍是 −19.28，说明它的问题不是"筛得不够严"，而是这段行情本身在涨。</p>
+</div>
+
+<h2>为什么还是跑输基准</h2>
+<div class="card">
+<ul>
+<li><b>信号太稀疏。</b>三个标的合计 %d 笔交易，摊在 %d 个交易日里，中际 129 个交易日只做了 10 天。原因是下跌行情里 RSI 很少上到 70——它掉在 30 附近。所以"超买做空"天然只覆盖反弹日，把趋势段全错过了。</li>
+<li><b>400 USDC 固定名义，等于越跌仓位越"重"。</b>股价从 1286 跌到 417 的过程中，同样的 400 USDC 在 1286 时只对应 0.31 股，在 417 时对应 0.96 股——后半段的波动被放大两倍，而前半段的趋势被缩小。</li>
+<li><b>日内平仓放弃了隔夜跳空。</b>中际 11-27 那笔，11:30 空在 466.58，收盘 516.15，单笔亏 42.50——那天是反弹日，如果扛到第二天反而会赚。收盘平仓是"截断利润也截断亏损"，对错各半，统计上只是把分布压窄了。</li>
+<li><b>宇树的问题最根本：它是唯一在窗口内整体上涨的标的。</b>区间内一直做空能赚 87.60（因为从 898 跌到 700 附近），但它中间从 450 涨回 834，所有超买信号都出现在这段反弹里，10 笔亏 6 笔。方向对了、节奏全错。</li>
+</ul>
+</div>
+
+<h2>如果要继续改</h2>
+<div class="card">
+<ul>
+<li><b>加趋势过滤，这是最值得试的一步。</b>只在收盘价低于 60 日均线时接受做空信号。中际和宇树的大部分亏损单都出现在均线上方的反弹段，这一条能直接砍掉。</li>
+<li><b>把固定名义改成固定风险。</b>按 400 USDC 反推股数会让高位轻、低位重。改成"每笔最多亏 5 USDC"倒推名义，波动大的标的自动缩小仓位。</li>
+<li><b>允许过夜，用 2N 或前一日低点做止损。</b>日内平仓抹掉了趋势收益，而趋势恰恰是这三个标的唯一稳定的东西。</li>
+</ul>
+</div>
+
+<h2>数据与局限</h2>
+<div class="note">
+<ul style="margin:0">
+<li><b>窗口长度差很多</b>：中际 129 个交易日、宇树 73 个、智谱只有 23。智谱的 +88.39 建立在 4 笔交易上，统计上没有意义。</li>
+<li><b>宇树 2026-08-19 至 08-25 上市前 5 日不设涨跌幅</b>，首日 1100 → 898，这段波动不代表常态。</li>
+<li><b>做空可行性差别很大</b>：中际是两融标的但券源紧张；宇树上市首日即可融券但券源极少；智谱须在港股可沽空名单内，且有提价规则。本回测是统计检验，不代表可执行。</li>
+<li>数据来自新浪财经（A 股）与东方财富（港股）30 分钟 K 线，前复权；港股半小时数据仅能取到 2026-11-05 之后。</li>
+</ul>
+</div>
+
+<p class="foot">脚本：backtest/run_daily.py ｜ 结果：backtest/result_daily.json ｜ 生成时间 2026-12-07<br>
+本页为量化统计与风险识别，不构成投资建议。市场有风险，决策需独立判断。</p>
+</div></body></html>

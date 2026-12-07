@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FEF7FF">
+<title>SignalRadar · 策略信号雷达</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M20 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zm-9 16H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 13h3.6l2.2-5.4 3.4 9.2 2.4-6.2 1.7 2.4H21v-2h-3.4l-3.4-4.8-2.3 5.9-3.2-8.6-3.5 8.5H3z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2zm0 4a6 6 0 1 0 6 6h-2a4 4 0 1 1-4-4V6zm0 4a2 2 0 1 0 2 2h-2v-2zm2-6v2.1a6 6 0 0 1 3.9 3.9H20A8 8 0 0 0 14 4z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.4-6.2v-5.3a6.4 6.4 0 0 0-4.8-6.2V3.6a1.6 1.6 0 0 0-3.2 0v.7a6.4 6.4 0 0 0-4.8 6.2v5.3L3.8 18v1h16.4v-1l-1.8-2.2z"/></symbol>
+  <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22z"/><path d="M19.6 18v-1l-1.8-2.2v-5.3a6.4 6.4 0 0 0-4.8-6.2V3.6a1.6 1.6 0 0 0-3.2 0v.7a6.4 6.4 0 0 0-3.9 3.3L4.4 16.1z" opacity="0.32"/><path d="M3.3 2 2 3.3 20.7 22l1.3-1.3z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 4 4.5v6.2c0 5.3 3.4 10.2 8 11.8 4.6-1.6 8-6.5 8-11.8V4.5L12 1zm0 2.2 6 2.6v4.9c0 4.2-2.6 8.1-6 9.5-3.4-1.4-6-5.3-6-9.5V3.8l6-2.6z"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M13 5.83 17.59 10.4 19 9l-7-7-7 7 1.41 1.41L11 5.83V21h2z"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M13 18.17 17.59 13.6 19 15l-7 7-7-7 1.41-1.41L11 18.17V3h2z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-13a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><path d="M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 18H7V4h10v16zM8 6h8v3H8zm0 5h2v2H8zm3 0h2v2h-2zm3 0h2v6h-2zm-6 4h2v2H8zm3 0h2v2h-2z"/></symbol>
+</svg>
+
+<header class="appbar" id="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <div class="brand-mark">SR</div>
+      <div style="min-width:0">
+        <h1>SignalRadar</h1>
+        <p id="subtitle">正在准备…</p>
+      </div>
+    </div>
+    <div class="appbar-actions">
+      <button class="icon-btn" id="btn-bell" aria-label="RSI 通知开关">
+        <svg aria-hidden="true"><use href="#i-bell"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-theme" aria-label="切换深色模式">
+        <svg><use href="#i-theme"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-menu" aria-label="更多操作">
+        <svg><use href="#i-more"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="segbar" id="segbar">
+    <div class="segmented">
+      <button class="seg" data-view="stocks" aria-selected="true">
+        <svg class="icon-18"><use href="#i-pulse"/></svg><span>A股 · 港股</span>
+      </button>
+      <button class="seg" data-view="crypto" aria-selected="false">
+        <svg class="icon-18"><use href="#i-radar"/></svg><span>加密</span>
+      </button>
+      <button class="seg" data-view="risk" aria-selected="false">
+        <svg class="icon-18"><use href="#i-shield"/></svg><span>风险管理</span>
+      </button>
+    </div>
+  </nav>
+  <div class="progress" id="progress" hidden><div class="progress-bar"></div></div>
+</header>
+
+<!-- ============ 股票策略视图 ============ -->
+<main id="view-stocks">
+
+  <div class="livebar" id="s-live">
+    <i class="livedot" id="s-live-dot"></i>
+    <span id="s-live-text">正在初始化…</span>
+  </div>
+
+  <section class="overview" id="s-overview">
+    <div class="ov-item accent">
+      <b id="s-hit">—</b><small>触发进场</small>
+    </div>
+    <div class="ov-item">
+      <b id="s-valcnt">—</b><small>高估值标的</small>
+    </div>
+    <div class="ov-item">
+      <b id="s-maxrsi">—</b><small>最高 RSI</small>
+    </div>
+    <div class="ov-item">
+      <b id="s-spread">—</b><small>平均价差</small>
+    </div>
+  </section>
+
+  <div class="strategy">
+    <div class="strategy-head">
+      <svg class="icon-18"><use href="#i-alert"/></svg>
+      <b>做空策略 · 30 分钟级</b>
+      <span class="tag">回测口径</span>
+    </div>
+    <p>只盯<b>币安已上永续</b>的 A 股 / 港股。30 分钟 RSI(14) 上到 <b>70 以上</b>做空 <b>400 USDC</b>；单笔止损 <b>10 USDC</b>，触及后当日不再入场；当日最后一根 K 线收盘平仓。</p>
+    <p class="strategy-note">RSI 上穿 70 时会推一条系统通知（标题带标的与 RSI 数值，锁屏可见、响系统通知音）。点右上角铃铛可开关。</p>
+  </div>
+
+  <div class="valbar">
+    <span class="valbar-label">估值门槛</span>
+    <div class="chips" id="s-valchips"></div>
+  </div>
+
+  <div class="riskbar" id="s-riskbar" hidden></div>
+
+  <div id="s-list" class="s-list"></div>
+  <div class="more" id="s-more" hidden></div>
+
+  <div class="notes">
+    <b>标的是怎么选出来的</b>
+    <p>币安把「股票永续」叫 TradFi 永续，标的池里有 239 个合约。这里先做一道硬筛：<b>合约簿里能取到价的才显示</b>（取不到说明币安没上，或网络连不上），所以列表本身就是「币安有、且正股在 A 股/港股」的交集。再叠一道估值筛：<code>PE(TTM) ≥ 50 或 PB ≥ 8</code>（亏损股按 PB ≥ 5 算），门槛可以在上面的 chip 里放宽。</p>
+
+    <b>价差怎么算</b>
+    <p>正股价先按实时汇率折成美元，再和币安 U 本位永续的最新价比较：<code>价差 =（合约 − 正股折美元）/ 正股折美元</code>。正数表示合约相对正股<b>溢价</b>，负数表示<b>折价</b>。A 股、港股收市后合约仍在交易，价差会放大，别把休市时的溢价当成方向信号。</p>
+
+    <b>币安价格取不到时</b>
+    <p>合约价一次拉全量簿（<code>fapi/v1/ticker/24hr</code>，239 个合约一次到位），所以只要有一条能通，全部标的都有价。连不上时自动退到 <b>Gate 合约镜像</b>（同一批标的，代码如 <code>ZHIPU_USDT</code>），标题栏会写「Gate 合约 N（镜像）」。镜像价与币安会有零点几到几个点的差，只作参考。</p>
+    <div class="warn">
+      <b>合规与风险提示</b><br>
+      虚拟货币相关业务活动在中国境内属于非法金融活动，参与交易炒作不受法律保护。A 股/港股正股与境外合成永续合约是两种完全不同的东西：后者没有股权、没有分红、不能换成真股票，且存在资金费率、插针与流动性风险。本页仅做公开行情数据的整理与条件化呈现，不构成投资建议。
+    </div>
+  </div>
+</main>
+
+<!-- ============ 加密货币视图 ============ -->
+<main id="view-crypto" hidden>
+  <section class="overview">
+    <div class="ov-item accent">
+      <b id="ov-candidates">—</b><small>候选池</small>
+    </div>
+    <div class="ov-item">
+      <b id="ov-strong">—</b><small>达标 ≥ 5 项</small>
+    </div>
+    <div class="ov-item">
+      <b id="ov-verify">—</b><small>供应数据缺失</small>
+    </div>
+    <div class="ov-item">
+      <b id="ov-date" style="font-size:15px;padding-top:4px">—</b><small>数据日期</small>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="chips" id="filters"></div>
+    <button class="icon-btn" id="btn-sort" aria-label="排序">
+      <svg><use href="#i-sort"/></svg>
+    </button>
+  </div>
+  <div class="chips sub" id="cats"></div>
+
+  <div id="list"></div>
+
+  <div class="empty" id="empty" hidden>
+    <b>没有符合条件的标的</b>
+    <p>放宽筛选档位，或点右下角刷新一次数据。</p>
+  </div>
+</main>
+
+<!-- ============ 风险管理计算视图 ============ -->
+<main id="view-risk" hidden>
+
+  <section class="calc">
+    <div class="calc-top">
+      <div class="dirbar" role="group" aria-label="方向">
+        <button class="dirbtn" data-dir="long" aria-pressed="true">
+          <svg class="icon-16"><use href="#i-arrow-up"/></svg><span>做多</span>
+        </button>
+        <button class="dirbtn" data-dir="short" aria-pressed="false">
+          <svg class="icon-16"><use href="#i-arrow-down"/></svg><span>做空</span>
+        </button>
+      </div>
+      <label class="srcsel" title="从雷达标的带入价格与 ATR">
+        <svg class="icon-16"><use href="#i-target"/></svg>
+        <select id="rc-src" aria-label="从标的带入">
+          <option value="">手动输入</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="fields">
+      <label class="field">
+        <span>当前价格</span>
+        <input id="rc-price" class="num-in" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <em class="fh" id="rc-fh-price">USDC 计价</em>
+      </label>
+      <label class="field">
+        <span>ATR（海龟 N 值）</span>
+        <input id="rc-atr" class="num-in" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <em class="fh" id="rc-fh-atr">ATR ÷ 价格 = 波动幅度</em>
+      </label>
+      <label class="field">
+        <span>单笔风险 (USDC)</span>
+        <input id="rc-risk" class="num-in" type="text" inputmode="decimal" autocomplete="off" placeholder="10">
+        <em class="fh" id="rc-fh-risk">止损打掉就亏这么多</em>
+      </label>
+      <label class="field">
+        <span>账户权益 (USDC，可选)</span>
+        <input id="rc-eq" class="num-in" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+        <em class="fh" id="rc-fh-eq">填了会算 1% 权益</em>
+      </label>
+    </div>
+
+    <div class="row-chips">
+      <span class="rl">止损</span>
+      <div class="chips" id="rc-mult"></div>
+    </div>
+    <div class="row-chips">
+      <span class="rl">杠杆</span>
+      <div class="chips" id="rc-lev"></div>
+    </div>
+  </section>
+
+  <section class="rout">
+    <div class="rhero">
+      <small>建议名义仓位</small>
+      <div class="rhero-b"><b id="rc-notional">—</b><span>USDC</span></div>
+      <p id="rc-qty">输入价格与 ATR 后自动计算</p>
+    </div>
+    <div class="ogrid">
+      <div class="og hl"><small>止损价</small><b id="rc-stop">—</b><em id="rc-stoppct">—</em></div>
+      <div class="og"><small>止损距离</small><b id="rc-dist">—</b><em id="rc-distn">—</em></div>
+      <div class="og"><small>占用保证金</small><b id="rc-margin">—</b><em id="rc-levtxt">—</em></div>
+      <div class="og"><small>往返手续费</small><b id="rc-fee">—</b><em>taker 0.05% × 2</em></div>
+    </div>
+  </section>
+
+  <div class="ladder" id="rc-ladder"></div>
+  <div class="pyr" id="rc-pyr" hidden></div>
+
+  <div class="notes">
+    <b>海龟的算法（原版口径）</b>
+    <p>先定 N：<code>N = ATR(20)</code>，也就是 20 根 K 线的平均真实波幅，用它来衡量「这只东西一天能走多远」。海龟不允许按金额下单，必须按 N 下单：<code>1 单位 = 账户 1% 权益 ÷ (N × 每点价值)</code>，止损固定放在入场价 <code>∓ 2N</code>。这样无论标的波动大小，每笔被打掉都只亏 1%。</p>
+    <p>本页把「每点价值」按 1 币 = 1 单位处理，于是：<code>数量 = 风险金额 ÷ (倍数 × ATR)</code>，<code>名义仓位 = 数量 × 价格</code>，<code>保证金 = 名义 ÷ 杠杆</code>。风险金额固定，所以 <b>ATR 越大、仓位越小</b>，这就是海龟仓位管理的核心。</p>
+    <p>做多时止损在<b>下方</b>（价格 − 倍数 × ATR），做空时止损在<b>上方</b>（价格 + 倍数 × ATR）。切换方向，止损位、名义仓位、保证金会一起变。</p>
+
+    <b>加仓与整体止损</b>
+    <p>海龟每盈利 <code>0.5N</code> 加一个单位，最多 4 个单位；止损永远跟着<b>最后一笔</b>走 2N。所以满仓时整体止损会一路跟上来，同时被扫掉的总亏损也放大到约 2.5 个 1R —— 上面的金字塔卡片会算给你看。</p>
+
+    <b>几个容易忽略的成本</b>
+    <p>名义仓位用的是合约价值，不是保证金。1000 USDC 名义、5 倍杠杆只占 200 USDC 保证金，但价格反向 10% 就是亏 100 USDC。往返手续费按 taker 0.05% × 2 估，另外永续每 8 小时还有资金费率，长拿会累积。</p>
+    <div class="warn">
+      <b>风险提示</b><br>
+      本页只做仓位与止损的算术，不判断方向。ATR 只描述波动，不描述涨跌概率；跳空、插针、流动性不足都可能让实际成交价越过止损位，亏损大于计算值。合约交易可能损失全部本金，请自行控制总风险敞口。
+    </div>
+  </div>
+</main>
+
+<button class="fab" id="fab">
+  <svg class="icon-20"><use href="#i-refresh"/></svg>
+  <span>刷新</span>
+</button>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></section>
+<div class="snackbar" id="snack"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

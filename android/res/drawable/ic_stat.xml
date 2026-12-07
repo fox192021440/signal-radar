@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏小图标：必须是纯白剪影，系统只取 alpha 通道 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M20,54 A34,34 0 1,1 88,54 A34,34 0 1,1 20,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M34,54 A20,20 0 1,1 74,54 A20,20 0 1,1 34,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.4"
+        android:strokeAlpha="0.8"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M54,54 L79,33"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M49,54 A5,5 0 1,1 59,54 A5,5 0 1,1 49,54"
+        android:fillColor="#FFFFFF" />
+</vector>
